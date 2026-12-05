@@ -256,6 +256,8 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now followcount-kiosk-watchdog.timer
 ```
 
+(El bit de ejecución de `deploy/%s` viaja ya en git, así que un `git pull` basta; el `chmod` manual solo hace falta si el checkout llega con los permisos perdidos.)
+
 (El `.service` asume el repo en `/home/info/followCount`; ajusta
 `ExecStart` si está en otra ruta.) Logs:
 
@@ -307,6 +309,8 @@ sudo chmod +x deploy/net-watchdog.sh
 sudo systemctl daemon-reload
 sudo systemctl enable --now followcount-net-watchdog.timer
 ```
+
+(El bit de ejecución de `deploy/%s` viaja ya en git, así que un `git pull` basta; el `chmod` manual solo hace falta si el checkout llega con los permisos perdidos.)
 
 (El `.service` asume el repo en `/home/info/followCount`.) Logs:
 
