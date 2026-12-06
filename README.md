@@ -382,7 +382,9 @@ Arreglo permanente (dos capas, las instala `scripts/install.sh`):
 - `deploy/kiosk-pantalla.sh`, lanzado como `ExecStartPre` del servicio del
   kiosco, espera hasta 30 s a que el display responda, aplica los `xset` y
   deja en el journal lo que hizo (`journalctl -u followcount-kiosk | grep
-  kiosk-pantalla`). Nunca falla: no impide arrancar Chromium.
+  kiosk-pantalla`). Siempre sale con 0, y en la unidad va como
+  `ExecStartPre=-...`: si el script fallara o perdiera el bit de ejecución,
+  Chromium arrancaría igualmente (pero sin el ajuste).
 
 Trampa al diagnosticar: `scrot` y `fbgrab` leen el framebuffer y devuelven una
 imagen con buena pinta aunque el monitor lleve horas apagado. Se delata

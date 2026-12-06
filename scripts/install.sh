@@ -38,7 +38,9 @@ After=graphical.target followcount-backend.service
 [Service]
 Environment=DISPLAY=:0
 ExecStartPre=/bin/sh -c 'unclutter -idle 0 -root & exit 0'
-ExecStartPre=$PROJECT_DIR/deploy/kiosk-pantalla.sh
+# El '-' es a proposito: el ajuste de pantalla nunca debe impedir que arranque
+# Chromium (p. ej. si el script perdiera el bit de ejecucion: 203/EXEC).
+ExecStartPre=-$PROJECT_DIR/deploy/kiosk-pantalla.sh
 ExecStart=$CHROMIUM --kiosk --noerrdialogs --disable-infobars --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding http://localhost:3000
 Restart=always
 User=$USER
