@@ -215,6 +215,13 @@ class SettingsService extends EventEmitter {
             console.warn(`settings.json config has problems: ${loadProblems.join("; ")}`);
         }
 
+        // Un settings.json creado antes de fijar el modo 0600 se corrige en cada arranque
+        try {
+            fs.chmodSync(this.file, 0o600);
+        } catch (_) {
+            // sistemas de ficheros sin permisos POSIX
+        }
+
         this.data = {
             config: parsed.config || {},
             secrets: parsed.secrets || {},
@@ -363,7 +370,7 @@ class SettingsService extends EventEmitter {
 
         const directory = path.dirname(this.file);
 
-        fs.mkdirSync(directory, { recursive: true });
+        fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
 
         const temporary = path.join(directory, `.settings-${process.pid}-${Date.now()}.tmp`);
 
