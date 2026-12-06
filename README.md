@@ -352,3 +352,41 @@ reiniciar journald no basta, y sin el flush sigue escribiendo en
 `/run/log/journal` (memoria) hasta el siguiente arranque.
 
 Tras un reinicio, `journalctl -b -1` muestra el arranque anterior.
+
+## Pantalla en negro con la aplicación viva (Raspberry Pi)
+
+Síntoma: el monitor se queda negro, pero el backend y Chromium siguen
+funcionando. La causa es DPMS: el servidor X arranca con el apagado de
+pantalla activo (Standby/Suspend/Off a 600 s, los valores de fábrica) y nada
+lo reactiva ni lo desactiva después.
+
+Cómo reconocerlo:
+
+```
+DISPLAY=:0 XAUTHORITY=/home/info/.Xauthority xset q
+```
+
+Si dice `Monitor is Off` (y `DPMS is Enabled`), es esto. Remedio inmediato:
+
+```
+xset dpms force on; xset -dpms; xset s off; xset s noblank
+```
+
+Arreglo permanente (dos capas, las instala `scripts/install.sh`):
+
+- `deploy/xorg/10-followcount-sin-dpms.conf` se copia a
+  `/etc/X11/xorg.conf.d/` y pone a `0` `BlankTime`, `StandbyTime`,
+  `SuspendTime` y `OffTime`, así X ni siquiera arranca con el apagado
+  armado. Solo surte efecto cuando X vuelve a arrancar: hay que reiniciar la
+  Pi (o lightdm).
+- `deploy/kiosk-pantalla.sh`, lanzado como `ExecStartPre` del servicio del
+  kiosco, espera hasta 30 s a que el display responda, aplica los `xset` y
+  deja en el journal lo que hizo (`journalctl -u followcount-kiosk | grep
+  kiosk-pantalla`). Siempre sale con 0, y en la unidad va como
+  `ExecStartPre=-...`: si el script fallara o perdiera el bit de ejecución,
+  Chromium arrancaría igualmente (pero sin el ajuste).
+
+Trampa al diagnosticar: `scrot` y `fbgrab` leen el framebuffer y devuelven una
+imagen con buena pinta aunque el monitor lleve horas apagado. Se delata
+porque el reloj de la captura va atrasado respecto a `date` en la Pi; fíate
+de `xset q`, no de la captura.
