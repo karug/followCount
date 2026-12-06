@@ -312,6 +312,24 @@ test("settings.json se escribe con modo 0600 fuera de Windows", { skip: process.
 
 });
 
+test("load corrige a 0600 un settings.json con permisos abiertos y crea state/ en 0700", { skip: process.platform === "win32" }, () => {
+
+    const dir = tempDir();
+
+    const { service, file } = makeService(dir, { legacyConfig: threeProjects });
+
+    service.load();
+
+    assert.strictEqual(fs.statSync(path.dirname(file)).mode & 0o777, 0o700);
+
+    fs.chmodSync(file, 0o644);
+
+    service.load();
+
+    assert.strictEqual(fs.statSync(file).mode & 0o777, 0o600);
+
+});
+
 test("una config migrada inválida avisa pero no bloquea otros bloques", (t) => {
 
     const warn = t.mock.method(console, "warn", () => {});
